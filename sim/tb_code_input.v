@@ -2,7 +2,7 @@
 
 module tb_code_input;
 
-    reg    clk, rst, btn_enter;
+    reg    clk, rst, clear, btn_enter;
     reg  [3:0] sw_digit;
     wire [15:0] entered_code;
     wire digits_full;
@@ -11,6 +11,7 @@ module tb_code_input;
     code_input uut (
         .clk (clk),
         .rst (rst),
+        .clear (clear),
         .btn_enter (btn_enter),
         .sw_digit (sw_digit),
         .entered_code (entered_code),
@@ -27,7 +28,7 @@ module tb_code_input;
     endtask
 
     initial begin
-        clk = 0; rst = 1; btn_enter = 0; sw_digit = 0;
+        clk = 0; rst = 1; clear = 0; btn_enter = 0; sw_digit = 0;
         #20; rst = 0;
 
         $display("Test: enter digits 1,2,3,4");
@@ -47,6 +48,15 @@ module tb_code_input;
         @(posedge clk);
         if (entered_code[15:12] == 4'd9) $display("PASS: clamped to 9");
         else $display("FAIL: entered_code[15:12]=%d", entered_code[15:12]);
+
+        $display("Test: clear erases partial entry");
+        enter_digit(4'd2);
+        clear = 1; @(posedge clk); #1; clear = 0;
+        @(posedge clk);
+        if (entered_code == 16'h0000 && digit_index == 0 && !digits_full)
+            $display("PASS: clear erased partial entry");
+        else
+            $display("FAIL: code=%h idx=%d full=%b", entered_code, digit_index, digits_full);
 
         $display("Test: reset clears code");
         rst = 1; @(posedge clk); #1; rst = 0;
