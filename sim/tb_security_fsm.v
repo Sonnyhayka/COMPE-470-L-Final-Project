@@ -2,82 +2,151 @@
 
 module tb_security_fsm;
 
-    reg clk, rst, btn_enter;
-    reg match, mismatch, timer_done, admin_mode;
+    reg clk;
+    reg rst;
+    reg btn_enter;
+    reg match;
+    reg mismatch;
+    reg timer_done;
+    reg admin_mode;
     wire [3:0] state;
     wire [1:0] fail_count;
     wire start_timer;
+    integer errors;
+
+    localparam IDLE = 4'b0001;
+    localparam ENTERING = 4'b0010;
+    localparam UNLOCKED = 4'b0100;
+    localparam LOCKED_OUT = 4'b1000;
 
     security_fsm uut (
-        .clk (clk),
-        .rst (rst),
-        .btn_enter (btn_enter),
-        .match (match),
-        .mismatch (mismatch),
-        .timer_done (timer_done),
-        .admin_mode (admin_mode),
-        .state (state),
-        .fail_count (fail_count),
+        .clk(clk),
+        .rst(rst),
+        .btn_enter(btn_enter),
+        .match(match),
+        .mismatch(mismatch),
+        .timer_done(timer_done),
+        .admin_mode(admin_mode),
+        .state(state),
+        .fail_count(fail_count),
         .start_timer(start_timer)
     );
 
     always #5 clk = ~clk;
 
-    task pulse(input reg sig_in);
-        @(posedge clk); #1;
-        sig_in = 1;
-        @(posedge clk); #1;
-        sig_in = 0;
+    task reset_dut;
+        begin
+            rst = 1;
+            @(posedge clk);
+            #1 rst = 0;
+            @(posedge clk);
+            #1;
+        end
+    endtask
+
+    task pulse_enter;
+        begin
+            @(posedge clk);
+            #1 btn_enter = 1;
+            @(posedge clk);
+            #1 btn_enter = 0;
+        end
+    endtask
+
+    task pulse_match;
+        begin
+            @(posedge clk);
+            #1 match = 1;
+            @(posedge clk);
+            #1 match = 0;
+        end
+    endtask
+
+    task pulse_mismatch;
+        begin
+            @(posedge clk);
+            #1 mismatch = 1;
+            @(posedge clk);
+            #1 mismatch = 0;
+        end
+    endtask
+
+    task expect_state;
+        input [3:0] expected_state;
+        input [1:0] expected_fail_count;
+        begin
+            @(posedge clk);
+            #1;
+            if (state !== expected_state || fail_count !== expected_fail_count) begin
+                $display("FAIL state %b fail_count %d expected state %b fail_count %d",
+                         state, fail_count, expected_state, expected_fail_count);
+                errors = errors + 1;
+            end else begin
+                $display("PASS state %b fail_count %d", state, fail_count);
+            end
+        end
     endtask
 
     initial begin
-        clk = 0; rst = 1; btn_enter = 0;
-        match = 0; mismatch = 0; timer_done = 0; admin_mode = 0;
-        #20; rst = 0;
+        clk = 0;
+        rst = 0;
+        btn_enter = 0;
+        match = 0;
+        mismatch = 0;
+        timer_done = 0;
+        admin_mode = 0;
+        errors = 0;
 
-        $display("Test: IDLE -> ENTERING on btn_enter");
-        @(posedge clk); #1; btn_enter = 1;
-        @(posedge clk); #1; btn_enter = 0;
-        @(posedge clk);
-        if (state == 4'b0010) $display("PASS: state=ENTERING");
-        else $display("FAIL: state=%b", state);
+        reset_dut();
+        expect_state(IDLE, 2'd0);
 
-        $display("Test: ENTERING -> UNLOCKED on match");
-        @(posedge clk); #1; match = 1;
-        @(posedge clk); #1; match = 0;
-        @(posedge clk);
-        if (state == 4'b0100) $display("PASS: state=UNLOCKED");
-        else $display("FAIL: state=%b", state);
+        admin_mode = 1;
+        pulse_enter();
+        expect_state(IDLE, 2'd0);
+        admin_mode = 0;
 
-        rst = 1; @(posedge clk); #1; rst = 0;
+        pulse_enter();
+        expect_state(ENTERING, 2'd0);
 
-        $display("Test: 3 wrong codes -> LOCKED_OUT");
-        repeat(3) begin
-            @(posedge clk); #1; btn_enter = 1;
-            @(posedge clk); #1; btn_enter = 0;
-            @(posedge clk); #1; mismatch = 1;
-            @(posedge clk); #1; mismatch = 0;
-            @(posedge clk);
+        pulse_match();
+        expect_state(UNLOCKED, 2'd0);
+
+        reset_dut();
+        pulse_enter();
+        pulse_mismatch();
+        expect_state(IDLE, 2'd1);
+
+        pulse_enter();
+        pulse_mismatch();
+        expect_state(IDLE, 2'd2);
+
+        pulse_enter();
+        pulse_mismatch();
+        expect_state(LOCKED_OUT, 2'd0);
+
+        if (start_timer !== 1'b1) begin
+            $display("FAIL start_timer %b expected 1", start_timer);
+            errors = errors + 1;
+        end else begin
+            $display("PASS start_timer 1");
         end
-        if (state == 4'b1000) $display("PASS: state=LOCKED_OUT");
-        else $display("FAIL after 3 wrong: state=%b", state);
 
-        $display("Test: LOCKED_OUT -> IDLE on timer_done");
-        @(posedge clk); #1; timer_done = 1;
-        @(posedge clk); #1; timer_done = 0;
         @(posedge clk);
-        if (state == 4'b0001) $display("PASS: state=IDLE");
-        else $display("FAIL: state=%b", state);
-
-        $display("Test: global reset from ENTERING");
-        @(posedge clk); #1; btn_enter = 1;
-        @(posedge clk); #1; btn_enter = 0;
-        rst = 1; @(posedge clk); #1; rst = 0;
+        #1 timer_done = 1;
         @(posedge clk);
-        if (state == 4'b0001) $display("PASS: reset to IDLE");
-        else $display("FAIL: state=%b", state);
+        #1 timer_done = 0;
+        expect_state(IDLE, 2'd0);
 
-        $display("All FSM tests done");
+        pulse_enter();
+        reset_dut();
+        expect_state(IDLE, 2'd0);
+
+        if (errors == 0) begin
+            $display("PASS tb_security_fsm");
+        end else begin
+            $display("FAIL tb_security_fsm errors %0d", errors);
+        end
+
         $finish;
     end
 

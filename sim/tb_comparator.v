@@ -2,44 +2,68 @@
 
 module tb_comparator;
 
-    reg [15:0] entered_code, master_key;
-    reg btn_submit, digits_full;
-    wire match, mismatch;
+    reg [15:0] entered_code;
+    reg [15:0] master_key;
+    reg btn_submit;
+    reg digits_full;
+    wire match;
+    wire mismatch;
+    integer errors;
 
     comparator uut (
         .entered_code(entered_code),
-        .master_key (master_key),
-        .btn_submit (btn_submit),
-        .digits_full (digits_full),
-        .match (match),
-        .mismatch (mismatch)
+        .master_key(master_key),
+        .btn_submit(btn_submit),
+        .digits_full(digits_full),
+        .match(match),
+        .mismatch(mismatch)
     );
 
+    task expect_outputs;
+        input expected_match;
+        input expected_mismatch;
+        begin
+            #10;
+            if (match !== expected_match || mismatch !== expected_mismatch) begin
+                $display("FAIL match %b mismatch %b expected match %b mismatch %b",
+                         match, mismatch, expected_match, expected_mismatch);
+                errors = errors + 1;
+            end else begin
+                $display("PASS match %b mismatch %b", match, mismatch);
+            end
+        end
+    endtask
+
     initial begin
+        errors = 0;
         master_key = 16'h1234;
+
+        entered_code = 16'h1234;
+        btn_submit = 1;
         digits_full = 1;
+        expect_outputs(1'b1, 1'b0);
 
-        $display("Test: correct code, submit");
-        entered_code = 16'h1234; btn_submit = 1; #10;
-        if (match && !mismatch) $display("PASS: match=1 mismatch=0");
-        else $display("FAIL: match=%b mismatch=%b", match, mismatch);
+        entered_code = 16'h5678;
+        btn_submit = 1;
+        digits_full = 1;
+        expect_outputs(1'b0, 1'b1);
 
-        $display("Test: wrong code, submit");
-        entered_code = 16'h5678; btn_submit = 1; #10;
-        if (!match && mismatch) $display("PASS: match=0 mismatch=1");
-        else $display("FAIL: match=%b mismatch=%b", match, mismatch);
+        entered_code = 16'h1234;
+        btn_submit = 0;
+        digits_full = 1;
+        expect_outputs(1'b0, 1'b0);
 
-        $display("Test: no submit, no output");
-        entered_code = 16'h1234; btn_submit = 0; #10;
-        if (!match && !mismatch) $display("PASS: both 0 when no submit");
-        else $display("FAIL: match=%b mismatch=%b", match, mismatch);
+        entered_code = 16'h1234;
+        btn_submit = 1;
+        digits_full = 0;
+        expect_outputs(1'b0, 1'b0);
 
-        $display("Test: incomplete code, no output");
-        entered_code = 16'h1234; btn_submit = 1; digits_full = 0; #10;
-        if (!match && !mismatch) $display("PASS: both 0 when digits_full=0");
-        else $display("FAIL: match=%b mismatch=%b", match, mismatch);
+        if (errors == 0) begin
+            $display("PASS tb_comparator");
+        end else begin
+            $display("FAIL tb_comparator errors %0d", errors);
+        end
 
-        $display("All comparator tests done");
         $finish;
     end
 
