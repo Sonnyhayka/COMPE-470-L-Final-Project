@@ -12,7 +12,11 @@ module code_input (
     wire [3:0] clamped = (sw_digit > 4'd9) ? 4'd9 : sw_digit;
 
     always @(posedge clk or posedge rst) begin
-        if (rst || clear) begin
+        if (rst) begin
+            entered_code <= 16'h0000;
+            digits_full  <= 0;
+            digit_index  <= 0;
+        end else if (clear) begin
             entered_code <= 16'h0000;
             digits_full  <= 0;
             digit_index  <= 0;

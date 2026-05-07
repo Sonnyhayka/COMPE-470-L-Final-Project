@@ -6,7 +6,7 @@ module admin_module (
     input btn_submit,
     input [3:0] sw_digit,
     input [3:0] state,
-    output reg [15:0] master_key
+    output reg [15:0] master_key = 16'h1234
 );
 
     localparam IDLE = 4'b0001;
@@ -20,7 +20,6 @@ module admin_module (
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            master_key <= 16'h1234;
             new_code <= 16'h0000;
             idx <= 0;
             collecting <= 0;

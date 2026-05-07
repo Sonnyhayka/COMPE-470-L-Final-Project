@@ -4,7 +4,6 @@ module display_controller (
     input  [3:0]  state,
     input  admin_mode,
     input  [15:0] entered_code,
-    input  [1:0]  digit_index,
     input  [1:0]  brief_pos,
     input  brief_active,
     output reg  [3:0]  an,
@@ -25,6 +24,7 @@ module display_controller (
 
     reg [1:0] mux_sel;
     reg [3:0] digit_val;
+    wire [1:0] logical_pos = 2'd3 - mux_sel;
 
     always @(posedge clk_500hz or posedge rst) begin
         if (rst) mux_sel <= 0;
@@ -45,8 +45,8 @@ module display_controller (
         case (state)
             IDLE: begin
                 if (admin_mode) begin
-                    // Admin indicator: "PrOg" (Program) using available glyphs
-                    case (mux_sel)
+                    // Basys 3 an[0] is the rightmost digit; logical_pos 0 is leftmost.
+                    case (logical_pos)
                         2'd0: digit_val = P_CHR;
                         2'd1: digit_val = R_CHR;
                         2'd2: digit_val = O_CHR;
@@ -62,8 +62,8 @@ module display_controller (
                     // Dead path (FSM blocks ENTERING while admin_mode=1),
                     // kept for safety.
                     digit_val = DASH;
-                end else if (brief_active && brief_pos == mux_sel) begin
-                    case (mux_sel)
+                end else if (brief_active && brief_pos == logical_pos) begin
+                    case (logical_pos)
                         2'd0: digit_val = entered_code[15:12];
                         2'd1: digit_val = entered_code[11:8];
                         2'd2: digit_val = entered_code[7:4];
@@ -75,7 +75,7 @@ module display_controller (
             end
 
             UNLOCKED: begin
-                case (mux_sel)
+                case (logical_pos)
                     2'd0: digit_val = O_CHR;
                     2'd1: digit_val = P_CHR;
                     2'd2: digit_val = E_CHR;
@@ -84,7 +84,7 @@ module display_controller (
             end
 
             LOCKED_OUT: begin
-                case (mux_sel)
+                case (logical_pos)
                     2'd0: digit_val = E_CHR;
                     2'd1: digit_val = R_CHR;
                     2'd2: digit_val = R_CHR;

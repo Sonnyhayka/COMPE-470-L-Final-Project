@@ -2,7 +2,7 @@
 
 module tb_security_fsm;
 
-    reg clk, rst, btn_enter, digits_full;
+    reg clk, rst, btn_enter;
     reg match, mismatch, timer_done, admin_mode;
     wire [3:0] state;
     wire [1:0] fail_count;
@@ -12,7 +12,6 @@ module tb_security_fsm;
         .clk (clk),
         .rst (rst),
         .btn_enter (btn_enter),
-        .digits_full (digits_full),
         .match (match),
         .mismatch (mismatch),
         .timer_done (timer_done),
@@ -32,7 +31,7 @@ module tb_security_fsm;
     endtask
 
     initial begin
-        clk = 0; rst = 1; btn_enter = 0; digits_full = 0;
+        clk = 0; rst = 1; btn_enter = 0;
         match = 0; mismatch = 0; timer_done = 0; admin_mode = 0;
         #20; rst = 0;
 
@@ -44,9 +43,8 @@ module tb_security_fsm;
         else $display("FAIL: state=%b", state);
 
         $display("Test: ENTERING -> UNLOCKED on match");
-        digits_full = 1;
         @(posedge clk); #1; match = 1;
-        @(posedge clk); #1; match = 0; digits_full = 0;
+        @(posedge clk); #1; match = 0;
         @(posedge clk);
         if (state == 4'b0100) $display("PASS: state=UNLOCKED");
         else $display("FAIL: state=%b", state);

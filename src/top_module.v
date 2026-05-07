@@ -3,7 +3,8 @@ module top_module (
     input  btnC,
     input  btnR,
     input  btnL,
-    input  [15:0] sw,
+    input  [3:0] sw_digit,
+    input  admin_sw,
     output [15:0] led,
     output [6:0] seg,
     output [3:0] an,
@@ -13,7 +14,6 @@ module top_module (
     wire clk_1hz, clk_500hz;
     wire btn_enter, btn_submit, btn_reset;
     wire [3:0] state;
-    wire [1:0] fail_count;
     wire start_timer, timer_done;
     wire [15:0] entered_code;
     wire digits_full;
@@ -33,13 +33,13 @@ module top_module (
     reg admin_prev;
     wire admin_falling;
 
-    assign admin_mode = sw[15];
+    assign admin_mode = admin_sw;
     assign dp = 1'b1;
-    assign admin_falling = admin_prev & ~sw[15];
+    assign admin_falling = admin_prev & ~admin_sw;
 
     always @(posedge clk or posedge btn_reset) begin
         if (btn_reset) admin_prev <= 0;
-        else admin_prev <= sw[15];
+        else admin_prev <= admin_sw;
     end
 
     clk_divider u_clkdiv (
@@ -74,13 +74,12 @@ module top_module (
         .clk (clk),
         .rst (btn_reset),
         .btn_enter (btn_enter),
-        .digits_full(digits_full),
         .match (match),
         .mismatch (mismatch),
         .timer_done (timer_done),
         .admin_mode (admin_mode),
         .state (state),
-        .fail_count (fail_count),
+        .fail_count (),
         .start_timer(start_timer)
     );
 
@@ -89,7 +88,7 @@ module top_module (
         .rst (btn_reset),
         .clear (btn_submit | start_timer | admin_falling),
         .btn_enter (btn_enter & ~admin_mode),
-        .sw_digit (sw[3:0]),
+        .sw_digit (sw_digit),
         .entered_code(entered_code),
         .digits_full (digits_full),
         .digit_index (digit_index)
@@ -107,10 +106,10 @@ module top_module (
     admin_module u_admin (
         .clk (clk),
         .rst (btn_reset),
-        .admin_sw (sw[15]),
+        .admin_sw (admin_sw),
         .btn_enter (btn_enter),
         .btn_submit(btn_submit),
-        .sw_digit (sw[3:0]),
+        .sw_digit (sw_digit),
         .state (state),
         .master_key(master_key)
     );
@@ -186,7 +185,6 @@ module top_module (
         .state (state),
         .admin_mode (admin_mode),
         .entered_code(entered_code),
-        .digit_index (digit_index),
         .brief_pos (brief_pos),
         .brief_active(brief_active),
         .an (an),

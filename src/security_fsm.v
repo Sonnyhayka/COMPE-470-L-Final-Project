@@ -2,7 +2,6 @@ module security_fsm (
     input clk,
     input  rst,
     input  btn_enter,
-    input  digits_full,
     input  match,
     input  mismatch,
     input  timer_done,
