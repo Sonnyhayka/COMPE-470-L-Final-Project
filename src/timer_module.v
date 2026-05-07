@@ -1,8 +1,8 @@
 module timer_module (
-    input  wire clk_1hz,
-    input  wire rst,
-    input  wire start,
-    output reg  done
+    input clk_1hz,
+    input rst,
+    input start,
+    output reg done
 );
 
     reg [4:0] count;

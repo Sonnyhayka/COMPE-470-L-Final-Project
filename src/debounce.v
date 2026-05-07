@@ -21,7 +21,7 @@ module debounce (
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            counter    <= 0;
+            counter <= 0;
             btn_stable <= 0;
         end else if (sync1 != btn_stable) begin
             if (counter == 21'd1_999_999) begin
@@ -37,10 +37,10 @@ module debounce (
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            btn_prev  <= 0;
+            btn_prev <= 0;
             btn_clean <= 0;
         end else begin
-            btn_prev  <= btn_stable;
+            btn_prev <= btn_stable;
             btn_clean <= btn_stable & ~btn_prev;
         end
     end

@@ -1,13 +1,13 @@
 module security_fsm (
     input clk,
-    input  rst,
-    input  btn_enter,
-    input  match,
-    input  mismatch,
-    input  timer_done,
-    input  admin_mode,
-    output reg  [3:0] state,
-    output reg  [1:0] fail_count,
+    input rst,
+    input btn_enter,
+    input match,
+    input mismatch,
+    input timer_done,
+    input admin_mode,
+    output reg [3:0] state,
+    output reg [1:0] fail_count,
     output reg start_timer
 );
 

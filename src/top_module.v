@@ -1,10 +1,10 @@
 module top_module (
     input clk,
-    input  btnC,
-    input  btnR,
-    input  btnL,
-    input  [3:0] sw_digit,
-    input  admin_sw,
+    input btnC,
+    input btnR,
+    input btnL,
+    input [3:0] sw_digit,
+    input admin_sw,
     output [15:0] led,
     output [6:0] seg,
     output [3:0] an,
@@ -180,7 +180,7 @@ module top_module (
     assign led[15:4] = (flash_latch && flash_phase) ? 12'hFFF : 12'h000;
 
     display_controller u_disp (
-        .clk_500hz   (clk_500hz),
+        .clk_500hz (clk_500hz),
         .rst (btn_reset),
         .state (state),
         .admin_mode (admin_mode),

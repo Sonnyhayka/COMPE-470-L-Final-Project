@@ -1,13 +1,13 @@
 module display_controller (
-    input  clk_500hz,
-    input  rst,
-    input  [3:0]  state,
-    input  admin_mode,
-    input  [15:0] entered_code,
-    input  [1:0]  brief_pos,
-    input  brief_active,
-    output reg  [3:0]  an,
-    output [6:0]  seg
+    input clk_500hz,
+    input rst,
+    input [3:0] state,
+    input admin_mode,
+    input [15:0] entered_code,
+    input [1:0] brief_pos,
+    input brief_active,
+    output reg [3:0] an,
+    output [6:0] seg
 );
 
     localparam IDLE = 4'b0001;
@@ -39,7 +39,7 @@ module display_controller (
             2'd3: an = 4'b0111;
         endcase
     end
-
+    // Display controller update logic: Determines what to show on the 7-segment display based on current state, admin mode, and brief timer.
     always @(*) begin
         digit_val = DASH;
         case (state)

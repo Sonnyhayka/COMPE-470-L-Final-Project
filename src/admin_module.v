@@ -17,7 +17,7 @@ module admin_module (
 
     wire [3:0] clamped = (sw_digit > 4'd9) ? 4'd9 : sw_digit;
     wire active  = admin_sw && (state == IDLE);
-
+    // Admin mode: When admin_sw is high and system is idle, allow setting a new master key.
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             new_code <= 16'h0000;

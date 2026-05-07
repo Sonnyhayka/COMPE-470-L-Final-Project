@@ -1,6 +1,6 @@
 module seven_seg_decoder (
-    input  wire [3:0] bcd,
-    output reg  [6:0] seg
+    input [3:0] bcd,
+    output reg [6:0] seg
 );
 
     always @(*) begin

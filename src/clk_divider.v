@@ -7,7 +7,7 @@ module clk_divider (
 
     reg [26:0] cnt_1hz;
     reg [16:0] cnt_500hz;
-
+    // clk_1hz toggles every 50 million cycles (1 second at 50MHz)
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             cnt_1hz <= 0;
@@ -19,7 +19,7 @@ module clk_divider (
             cnt_1hz <= cnt_1hz + 1;
         end
     end
-
+    // clk_500hz toggles every 100,000 cycles (2ms at 50MHz)
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             cnt_500hz <= 0;

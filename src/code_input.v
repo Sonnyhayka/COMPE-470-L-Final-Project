@@ -10,7 +10,7 @@ module code_input (
 );
 
     wire [3:0] clamped = (sw_digit > 4'd9) ? 4'd9 : sw_digit;
-
+    // Code input module: Handles digit entry and code assembly. Clears on reset, submit, timer start, or admin mode entry.
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             entered_code <= 16'h0000;
