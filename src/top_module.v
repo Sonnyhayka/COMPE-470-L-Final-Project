@@ -17,12 +17,12 @@ module top_module (
     wire start_timer, timer_done;
     wire [15:0] entered_code;
     wire digits_full;
-    wire [1:0]  digit_index;
+    wire [1:0] digit_index;
     wire [15:0] master_key;
     wire match, mismatch;
     wire admin_mode;
 
-    reg [1:0]  brief_pos;
+    reg [1:0] brief_pos;
     reg brief_active;
     reg [26:0] brief_counter;
     reg flash_latch;
@@ -43,100 +43,100 @@ module top_module (
     end
 
     clk_divider u_clkdiv (
-        .clk (clk),
-        .rst (btn_reset),
-        .clk_1hz (clk_1hz),
-        .clk_500hz (clk_500hz)
+        .clk(clk),
+        .rst(btn_reset),
+        .clk_1hz(clk_1hz),
+        .clk_500hz(clk_500hz)
     );
 
     debounce u_deb_enter (
-        .clk (clk),
-        .rst (btn_reset),
-        .btn_raw (btnC),
-        .btn_clean (btn_enter)
+        .clk(clk),
+        .rst(btn_reset),
+        .btn_raw(btnC),
+        .btn_clean(btn_enter)
     );
 
     debounce u_deb_submit (
-        .clk (clk),
-        .rst (btn_reset),
-        .btn_raw (btnR),
-        .btn_clean (btn_submit)
+        .clk(clk),
+        .rst(btn_reset),
+        .btn_raw(btnR),
+        .btn_clean(btn_submit)
     );
 
     debounce u_deb_reset (
-        .clk (clk),
-        .rst (1'b0),
-        .btn_raw (btnL),
-        .btn_clean (btn_reset)
+        .clk(clk),
+        .rst(1'b0),
+        .btn_raw(btnL),
+        .btn_clean(btn_reset)
     );
 
     security_fsm u_fsm (
-        .clk (clk),
-        .rst (btn_reset),
-        .btn_enter (btn_enter),
-        .match (match),
-        .mismatch (mismatch),
-        .timer_done (timer_done),
-        .admin_mode (admin_mode),
-        .state (state),
-        .fail_count (),
+        .clk(clk),
+        .rst(btn_reset),
+        .btn_enter(btn_enter),
+        .match(match),
+        .mismatch(mismatch),
+        .timer_done(timer_done),
+        .admin_mode(admin_mode),
+        .state(state),
+        .fail_count(),
         .start_timer(start_timer)
     );
 
     code_input u_code_in (
-        .clk (clk),
-        .rst (btn_reset),
-        .clear (btn_submit | start_timer | admin_falling),
-        .btn_enter (btn_enter & ~admin_mode),
-        .sw_digit (sw_digit),
+        .clk(clk),
+        .rst(btn_reset),
+        .clear(btn_submit | start_timer | admin_falling),
+        .btn_enter(btn_enter & ~admin_mode),
+        .sw_digit(sw_digit),
         .entered_code(entered_code),
-        .digits_full (digits_full),
-        .digit_index (digit_index)
+        .digits_full(digits_full),
+        .digit_index(digit_index)
     );
 
     comparator u_cmp (
         .entered_code(entered_code),
-        .master_key (master_key),
-        .btn_submit (btn_submit),
-        .digits_full (digits_full),
+        .master_key(master_key),
+        .btn_submit(btn_submit),
+        .digits_full(digits_full),
         .match(match),
-        .mismatch (mismatch)
+        .mismatch(mismatch)
     );
 
     admin_module u_admin (
-        .clk (clk),
-        .rst (btn_reset),
-        .admin_sw (admin_sw),
-        .btn_enter (btn_enter),
+        .clk(clk),
+        .rst(btn_reset),
+        .admin_sw(admin_sw),
+        .btn_enter(btn_enter),
         .btn_submit(btn_submit),
-        .sw_digit (sw_digit),
-        .state (state),
+        .sw_digit(sw_digit),
+        .state(state),
         .master_key(master_key)
     );
 
     timer_module u_timer (
         .clk_1hz(clk_1hz),
-        .rst (btn_reset),
-        .start (start_timer),
-        .done (timer_done)
+        .rst(btn_reset),
+        .start(start_timer),
+        .done(timer_done)
     );
 
     always @(posedge clk or posedge btn_reset) begin
         if (btn_reset) begin
             brief_pos <= 0;
-            brief_active  <= 0;
+            brief_active <= 0;
             brief_counter <= 0;
         end else if (btn_enter && ~admin_mode &&
                      (state == 4'b0001 || state == 4'b0010)) begin
-            brief_pos     <= digit_index;
-            brief_active  <= 1;
+            brief_pos <= digit_index;
+            brief_active <= 1;
             brief_counter <= 0;
         end else if (btn_submit || start_timer) begin
-            brief_active  <= 0;
+            brief_active <= 0;
             brief_counter <= 0;
         end else if (brief_active) begin
             if (brief_counter == 27'd99_999_999) begin
-                brief_active  <= 0;
+                brief_active <= 0;
                 brief_counter <= 0;
             end else begin
                 brief_counter <= brief_counter + 1;
@@ -180,15 +180,15 @@ module top_module (
     assign led[15:4] = (flash_latch && flash_phase) ? 12'hFFF : 12'h000;
 
     display_controller u_disp (
-        .clk_500hz (clk_500hz),
-        .rst (btn_reset),
-        .state (state),
-        .admin_mode (admin_mode),
+        .clk_500hz(clk_500hz),
+        .rst(btn_reset),
+        .state(state),
+        .admin_mode(admin_mode),
         .entered_code(entered_code),
-        .brief_pos (brief_pos),
+        .brief_pos(brief_pos),
         .brief_active(brief_active),
-        .an (an),
-        .seg (seg)
+        .an(an),
+        .seg(seg)
     );
 
 endmodule

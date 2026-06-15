@@ -6,16 +6,16 @@ This project implements a 4-digit passcode security system for the Xilinx/Digile
 
 ```text
 src/
-  top_module.v             Basys 3 top-level module
-  clk_divider.v            Creates 1 Hz and 500 Hz clocks from 100 MHz
-  debounce.v               Synchronizes and debounces button presses
-  security_fsm.v           IDLE, ENTERING, UNLOCKED, LOCKED_OUT controller
-  code_input.v             Captures four switch-selected digits
-  comparator.v             Compares entered code against master key
-  admin_module.v           Allows admin-mode master key reprogramming
-  timer_module.v           30-second lockout timer
-  display_controller.v     Multiplexes the Basys 3 seven-segment display
-  seven_seg_decoder.v      Converts digits/status glyphs to active-low segments
+  top_module.v Basys 3 top-level module
+  clk_divider.v Creates 1 Hz and 500 Hz clocks from 100 MHz
+  debounce.v Synchronizes and debounces button presses
+  security_fsm.v IDLE, ENTERING, UNLOCKED, LOCKED_OUT controller
+  code_input.v Captures four switch-selected digits
+  comparator.v Compares entered code against master key
+  admin_module.v Allows admin-mode master key reprogramming
+  timer_module.v 30-second lockout timer
+  display_controller.v Multiplexes the Basys 3 seven-segment display
+  seven_seg_decoder.v Converts digits/status glyphs to active-low segments
 
 sim/
   tb_code_input.v
@@ -23,7 +23,11 @@ sim/
   tb_security_fsm.v
 
 constraints/
-  basys3.xdc               Basys 3 pin constraints
+  basys3.xdc Basys 3 pin constraints
+
+docs/
+  plan.md Design reference with module, pin, and state summaries
+  Final Project Description for Approval - Son Huynh-1.pdf Original project brief
 ```
 
 ## Basys 3 Controls

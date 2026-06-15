@@ -39,18 +39,17 @@ module display_controller (
             2'd3: an = 4'b0111;
         endcase
     end
-    // Display controller update logic: Determines what to show on the 7-segment display based on current state, admin mode, and brief timer.
+
     always @(*) begin
         digit_val = DASH;
         case (state)
             IDLE: begin
                 if (admin_mode) begin
-                    // Basys 3 an[0] is the rightmost digit; logical_pos 0 is leftmost.
                     case (logical_pos)
                         2'd0: digit_val = P_CHR;
                         2'd1: digit_val = R_CHR;
                         2'd2: digit_val = O_CHR;
-                        2'd3: digit_val = 4'h6; // 'g' approximated by digit 6
+                        2'd3: digit_val = 4'h6;
                     endcase
                 end else begin
                     digit_val = DASH;
@@ -59,8 +58,6 @@ module display_controller (
 
             ENTERING: begin
                 if (admin_mode) begin
-                    // Dead path (FSM blocks ENTERING while admin_mode=1),
-                    // kept for safety.
                     digit_val = DASH;
                 end else if (brief_active && brief_pos == logical_pos) begin
                     case (logical_pos)
