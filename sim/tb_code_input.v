@@ -105,7 +105,7 @@ module tb_code_input;
         if (errors == 0) begin
             $display("PASS tb_code_input");
         end else begin
-            $display("FAIL tb_code_input errors %0d", errors);
+            $fatal(1, "FAIL tb_code_input errors %0d", errors);
         end
 
         $finish;

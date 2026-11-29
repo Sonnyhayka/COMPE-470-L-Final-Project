@@ -9,14 +9,14 @@ module admin_module (
     output reg [15:0] master_key = 16'h1234
 );
 
-    localparam IDLE = 4'b0001;
+    localparam UNLOCKED = 4'b0100;
 
     reg [15:0] new_code;
     reg [2:0] idx;
     reg collecting;
 
     wire [3:0] clamped = (sw_digit > 4'd9) ? 4'd9 : sw_digit;
-    wire active = admin_sw && (state == IDLE);
+    wire active = admin_sw && (state == UNLOCKED);
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
