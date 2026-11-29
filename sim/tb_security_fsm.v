@@ -4,6 +4,7 @@ module tb_security_fsm;
 
     reg clk;
     reg rst;
+    reg clear;
     reg btn_enter;
     reg match;
     reg mismatch;
@@ -22,6 +23,7 @@ module tb_security_fsm;
     security_fsm uut (
         .clk(clk),
         .rst(rst),
+        .clear(clear),
         .btn_enter(btn_enter),
         .match(match),
         .mismatch(mismatch),
@@ -62,6 +64,15 @@ module tb_security_fsm;
         end
     endtask
 
+    task pulse_clear;
+        begin
+            @(posedge clk);
+            #1 clear = 1;
+            @(posedge clk);
+            #1 clear = 0;
+        end
+    endtask
+
     task pulse_mismatch;
         begin
             @(posedge clk);
@@ -90,6 +101,7 @@ module tb_security_fsm;
     initial begin
         clk = 0;
         rst = 0;
+        clear = 0;
         btn_enter = 0;
         match = 0;
         mismatch = 0;
@@ -141,10 +153,43 @@ module tb_security_fsm;
         reset_dut();
         expect_state(IDLE, 2'd0);
 
+        pulse_enter();
+        pulse_match();
+        pulse_clear();
+        expect_state(IDLE, 2'd0);
+
+        pulse_enter();
+        pulse_mismatch();
+        pulse_clear();
+        expect_state(IDLE, 2'd1);
+
+        pulse_enter();
+        pulse_mismatch();
+        pulse_clear();
+        expect_state(IDLE, 2'd2);
+
+        pulse_enter();
+        pulse_mismatch();
+        expect_state(LOCKED_OUT, 2'd0);
+
+        pulse_clear();
+        expect_state(LOCKED_OUT, 2'd0);
+
+        if (start_timer !== 1'b1) begin
+            $display("FAIL start_timer %b expected 1 after clear in lockout", start_timer);
+            errors = errors + 1;
+        end
+
+        @(posedge clk);
+        #1 timer_done = 1;
+        @(posedge clk);
+        #1 timer_done = 0;
+        expect_state(IDLE, 2'd0);
+
         if (errors == 0) begin
             $display("PASS tb_security_fsm");
         end else begin
-            $display("FAIL tb_security_fsm errors %0d", errors);
+            $fatal(1, "FAIL tb_security_fsm errors %0d", errors);
         end
 
         $finish;

@@ -43,19 +43,6 @@ module display_controller (
     always @(*) begin
         digit_val = DASH;
         case (state)
-            IDLE: begin
-                if (admin_mode) begin
-                    case (logical_pos)
-                        2'd0: digit_val = P_CHR;
-                        2'd1: digit_val = R_CHR;
-                        2'd2: digit_val = O_CHR;
-                        2'd3: digit_val = 4'h6;
-                    endcase
-                end else begin
-                    digit_val = DASH;
-                end
-            end
-
             ENTERING: begin
                 if (admin_mode) begin
                     digit_val = DASH;
@@ -73,10 +60,10 @@ module display_controller (
 
             UNLOCKED: begin
                 case (logical_pos)
-                    2'd0: digit_val = O_CHR;
-                    2'd1: digit_val = P_CHR;
-                    2'd2: digit_val = E_CHR;
-                    2'd3: digit_val = N_CHR;
+                    2'd0: digit_val = admin_mode ? P_CHR : O_CHR;
+                    2'd1: digit_val = admin_mode ? R_CHR : P_CHR;
+                    2'd2: digit_val = admin_mode ? O_CHR : E_CHR;
+                    2'd3: digit_val = admin_mode ? 4'h6 : N_CHR;
                 endcase
             end
 

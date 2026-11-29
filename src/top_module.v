@@ -72,7 +72,8 @@ module top_module (
 
     security_fsm u_fsm (
         .clk(clk),
-        .rst(btn_reset),
+        .rst(1'b0),
+        .clear(btn_reset),
         .btn_enter(btn_enter),
         .match(match),
         .mismatch(mismatch),

@@ -18,6 +18,7 @@ COMPE-470-L-Final-Project/
 │   ├── plan.md
 │   └── Final Project Description for Approval - Son Huynh-1.pdf
 ├── sim/
+│   ├── tb_admin_module.v
 │   ├── tb_code_input.v
 │   ├── tb_comparator.v
 │   └── tb_security_fsm.v
@@ -78,7 +79,7 @@ Transitions:
 - ENTERING to IDLE on BTNR with mismatch while `fail_count` < 2; `fail_count` increments
 - ENTERING to LOCKED_OUT on BTNR with mismatch when `fail_count` == 2
 - LOCKED_OUT to IDLE on `timer_done`; `fail_count` reset
-- Any state to IDLE on BTNL (reset)
+- IDLE, ENTERING or UNLOCKED to IDLE on BTNL; `fail_count` is kept and LOCKED_OUT is not cleared
 
 ### code_input.v
 - In: `clk`, `rst`, `clear`, `btn_enter`, `sw_digit[3:0]`
@@ -94,7 +95,7 @@ Transitions:
 ### admin_module.v
 - In: `clk`, `rst`, `admin_sw`, `btn_enter`, `btn_submit`, `sw_digit[3:0]`, `state[3:0]`
 - Out: `master_key[15:0]`
-- Active only when `admin_sw` is 1 and `state` is IDLE
+- Active only when `admin_sw` is 1 and `state` is UNLOCKED
 - Same digit-entry flow as normal user; clamps digits greater than 9 to 9
 - Default master key: `16'h1234`
 
@@ -108,7 +109,7 @@ Transitions:
 - Out: `seg[6:0]`, `an[3:0]`
 - IDLE shows `----`; ENTERING shows the just-entered digit for about 1 second then `-`
 - UNLOCKED shows `OPEN`; LOCKED_OUT shows `Err`
-- Admin mode in IDLE shows `PrO6`, where `6` approximates the letter `g`
+- Admin mode in UNLOCKED shows `PrO6`, where `6` approximates the letter `g`
 - Multiplexes the 4 digits at 500 Hz
 
 ### seven_seg_decoder.v
@@ -128,7 +129,7 @@ Transitions:
 Normal (admin_sw = 0):
   Set sw_digit[3:0] -> press BTNC (x4) -> press BTNR -> compare
 
-Admin (admin_sw = 1, state = IDLE):
+Admin (admin_sw = 1, state = UNLOCKED):
   led[3] on -> set sw_digit[3:0] -> BTNC (x4) -> BTNR saves new master_key
 ```
 
@@ -139,7 +140,7 @@ Admin (admin_sw = 1, state = IDLE):
 ## Build and Verification Status
 
 - [x] src/ directory with all 10 .v source files
-- [x] sim/ directory with 3 testbench files
+- [x] sim/ directory with 4 testbench files
 - [x] constraints/basys3.xdc
 - [x] Synthesis verified in Vivado (no errors)
 - [x] Simulation testbenches pass

@@ -61,7 +61,7 @@ module tb_comparator;
         if (errors == 0) begin
             $display("PASS tb_comparator");
         end else begin
-            $display("FAIL tb_comparator errors %0d", errors);
+            $fatal(1, "FAIL tb_comparator errors %0d", errors);
         end
 
         $finish;

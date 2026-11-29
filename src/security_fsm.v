@@ -1,14 +1,15 @@
 module security_fsm (
     input clk,
     input rst,
+    input clear,
     input btn_enter,
     input match,
     input mismatch,
     input timer_done,
     input admin_mode,
-    output reg [3:0] state,
-    output reg [1:0] fail_count,
-    output reg start_timer
+    output reg [3:0] state = 4'b0001,
+    output reg [1:0] fail_count = 2'd0,
+    output reg start_timer = 1'b0
 );
 
     localparam IDLE = 4'b0001;
@@ -20,6 +21,9 @@ module security_fsm (
         if (rst) begin
             state <= IDLE;
             fail_count <= 0;
+            start_timer <= 0;
+        end else if (clear && state != LOCKED_OUT) begin
+            state <= IDLE;
             start_timer <= 0;
         end else begin
             start_timer <= 0;
